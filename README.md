@@ -14,37 +14,6 @@
 - 图片绘制：Pillow（替代 Java AWT）
 - 定时任务：nonebot-plugin-apscheduler（替代 Quartz）
 
-## 安装
-
-### 作为 NoneBot 插件（推荐）
-
-插件发布名为 `nonebot-plugin-dancefengbot`，模块名为 `nonebot_plugin_dancefengbot`。
-
-```bash
-# 推荐：使用 NB-CLI 安装并自动加入插件列表
-nb plugin install nonebot-plugin-dancefengbot
-
-# 也可以直接使用 pip
-pip install nonebot-plugin-dancefengbot
-```
-
-安装后在 NoneBot 项目的 `pyproject.toml` 中加载：
-
-```toml
-[tool.nonebot]
-plugins = ["nonebot_plugin_dancefengbot"]
-```
-
-### 本地开发
-
-```bash
-# 安装依赖（含开发工具）
-pip install -e ".[dev]"
-
-# 启动本地调试入口
-python bot.py
-```
-
 ## 目录结构
 
 ```text
