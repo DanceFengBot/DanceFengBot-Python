@@ -1,6 +1,11 @@
 # DanceFengBot-Python
-
-舞立方 QQ 机器人（舞小枫）的 Python 移植版。基于 **NoneBot2** 框架，协议使用 **OneBot V11**。
+> **_我们搬迁啦！_**
+> 
+>**舞小枫插件已上传至pypi并通过nonebot商店审核，**
+> 
+> **欢迎各位前来体验！**
+> 
+> _https://github.com/DanceFengBot/nonebot-plugin-dancefengbot_
 
 原项目为 Java/Mirai 版本，本目录为功能等价移植：
 
@@ -9,17 +14,50 @@
 - 图片绘制：Pillow（替代 Java AWT）
 - 定时任务：nonebot-plugin-apscheduler（替代 Quartz）
 
+## 安装
+
+### 作为 NoneBot 插件（推荐）
+
+插件发布名为 `nonebot-plugin-dancefengbot`，模块名为 `nonebot_plugin_dancefengbot`。
+
+```bash
+# 推荐：使用 NB-CLI 安装并自动加入插件列表
+nb plugin install nonebot-plugin-dancefengbot
+
+# 也可以直接使用 pip
+pip install nonebot-plugin-dancefengbot
+```
+
+安装后在 NoneBot 项目的 `pyproject.toml` 中加载：
+
+```toml
+[tool.nonebot]
+plugins = ["nonebot_plugin_dancefengbot"]
+```
+
+### 本地开发
+
+```bash
+# 安装依赖（含开发工具）
+pip install -e ".[dev]"
+
+# 启动本地调试入口
+python bot.py
+```
+
 ## 目录结构
 
 ```text
 DanceFengBot-Python/
-├── bot.py                          # 入口文件
-├── pyproject.toml                  # 依赖与 NoneBot 配置
+│
+├── bot.py                          # 本地开发入口（python bot.py）
+├── pyproject.toml                  # NoneBot 插件元数据 / 依赖 / 构建配置
 ├── .env                            # NoneBot 配置
 ├── DcConfig
 │    │  ApiKeys.yml
 │    │  OfficialMusicIds.json
 │    │  UserTokens.json
+│    │  README.md                   # 首次运行自动生成的配置说明
 │    │
 │    ├─cache                        # 生成图片的缓存目录
 │    │      UserInfoImage_2587037271_20261008.png
@@ -62,8 +100,10 @@ DanceFengBot-Python/
 │        └─UserInfoImage
 │                Background1.png
 │                Background2.png
-└── src/plugins/DanceFengBot-Python/  # 插件源码
-    ├── __init__.py                 # 插件入口（Token 加载 / 定时刷新 / 加好友）
+└── nonebot_plugin_dancefengbot/  # 插件源码
+    ├── __init__.py                 # 插件入口 / 元数据
+    ├── assets.py                   # 首次启动下载图片/字体素材
+    ├── README.md                   # 插件介绍、安装、配置与指令
     ├── config.py                   # DcConfig 路径与 ApiKeys 解析
     ├── store.py                    # 全局 Token 状态
     ├── deps.py                     # 作用域规则 / Token 解析 / 图片发送
@@ -136,18 +176,27 @@ python bot.py
 机器人读取 `DcConfig` 目录，默认位于**项目运行目录**（当前工作目录，即运行
 `python bot.py` 所在目录）下的 `DcConfig`。可用环境变量 `DCF_CONFIG_PATH` 指定其它位置。
 
-启动时会校验以下文件/目录，**任一缺失则报错并退出**：
+**首次运行会自动创建** `DcConfig/`、所需子目录和缺失的默认配置文件，并生成
+`DcConfig/README.md` 说明文档；已经存在的文件不会被覆盖。图片/字体素材会在首次运行时
+从 [`DanceFengBot/dfb-miscellaneous`](https://github.com/DanceFengBot/dfb-miscellaneous)
+自动下载；GitHub 直连失败时会依次尝试镜像源。全部失败会在日志中输出每个源的具体原因，
+并生成 `DcConfig/ASSETS_DOWNLOAD_FAILED.txt` 提示手动下载，机器人仍可启动（文字功能可用）。
 
-| 文件                  | 类型      | 功能           | 要求       |
-|---------------------|---------|--------------|----------|
-| `Images`            | **文件夹** | 存放素材图片文件     | **手动配置** |
-| `UserTokens.json`   | 文件      | 用于保存用户令牌     | **无需手动配置** |
-| `ApiKeys.yml`       | 文件      | 用于API令牌      | **手动配置** |
-| `UserCommands.json` | 文件      | 用于保存用户信息触发指令 | **无需手动配置** |
-| `BlackList.json` | 文件 | 用于存放黑名单列表 | **无需手动配置** |
-| `WhiteList.json` | 文件 | 用于存放白名单列表 | **无需手动配置** |
-| `Curfew.json` | 文件 | 宵禁时段与回复延迟配置 | **无需手动配置**（首次启动自动生成） |
-| `cache` | **文件夹** | 生成图片的缓存目录 | **无需手动配置** |
+完整的逐项说明（每个字段是否必填、默认值、图片/字体素材清单、手动安装步骤）见
+[`nonebot_plugin_dancefengbot/README.md`](nonebot_plugin_dancefengbot/README.md)，
+或首次运行后生成的 `DcConfig/README.md`。
+
+| 文件 / 目录 | 是否必填 | 默认值 | 功能 |
+| --- | --- | --- | --- |
+| `ApiKeys.yml` | 选填 | 空密钥 | 腾讯 OCR / 高德地图 Key |
+| `Curfew.json` | 选填 | 23:00–07:00 宵禁，延迟 3–4 秒 | 宵禁与回复延迟 |
+| `OfficialMusicIds.json` | 选填（推荐） | `[]` | 官谱 ID，可用 `#update all` 更新 |
+| `UserTokens.json` | 选填（自动） | `{}` | 用户登录 Token |
+| `UserCommands.json` | 选填 | `{}` | 预留配置 |
+| `BlackList.json` / `WhiteList.json` | 选填 | 未启用、空名单 | 预留名单配置 |
+| `TokenIds.json` | 已废弃 | 不再生成 | 旧版扫码登录 client_id，可删除 |
+| `Images/`、`Fonts/` | 图片功能必填 | 自动下载素材 | 图片素材/字体，失败时手动下载 |
+| `cache/` | 选填（自动） | 空目录 | 图片缓存 |
 
 ### 图片缓存（`DcConfig/cache`）
 
@@ -163,7 +212,8 @@ python bot.py
 
 #### ApiKeys
 
-用于**二维码识别**和**地名转经纬度**
+`DcConfig/ApiKeys.yml` 首次运行会自动生成，**选填**；用于**二维码识别**和**地名转经纬度**。
+不填写只影响对应功能，不会阻止机器人启动。
 
 *本项目使用的是[**腾讯SDK**](https://cloud.tencent.com/)和[**高德地图**](https://lbs.amap.com/)
 的API，每月限度充足且**免费**，所以请自行申请API令牌*
@@ -184,10 +234,12 @@ gaodeMapKeys:
 
 #### Images
 
-配置文件中已含有背景图片
-
-如果想自定义模板，需要修改`Image`类的源码  
-你也可以进入[即时设计](https://js.design/f/Y3IL8R)中获取本图片模板，自行设计
+`DcConfig/Images/` 与 `DcConfig/Fonts/` 会在首次运行且关键素材缺失时，从
+[`DanceFengBot/dfb-miscellaneous`](https://github.com/DanceFengBot/dfb-miscellaneous)
+自动下载（GitHub 失败会尝试镜像）。下载失败时日志会输出原因，并在
+`DcConfig/ASSETS_DOWNLOAD_FAILED.txt` 中给出手动下载步骤；此时文字命令仍可用。
+如果想自定义模板，需要修改 `Image` 类的源码。
+你也可以进入[即时设计](https://js.design/f/Y3IL8R)中获取本图片模板，自行设计。
 
 ### 宵禁与回复延迟（`DcConfig/Curfew.json`）
 
@@ -245,6 +297,13 @@ gaodeMapKeys:
 |----------------------|-----|--------------------------|
 | `#updateCover`       | 管理员 | 拉取最新官方曲目清单，补齐缺失的封面       |
 | `#updateCover force` | 管理员 | 强制重新下载全部封面（`force` / `all` / `强制`） |
+
+### 更新官谱 ID
+
+| 指令 | 权限 | 说明 |
+| --- | --- | --- |
+| `#update official` | 管理员 | 从官方接口重新拉取官谱 ID，写入 `OfficialMusicIds.json` |
+| `#update all` | 管理员 | 同时更新官谱 ID，并刷新其它可热更新配置 |
 
 - 每天 **03:00** 自动执行一次（只补缺失的封面），也可以用上面的指令手动触发；
 - 封面保存在 `DcConfig/Images/Cover/OfficialImage/<歌曲id>.jpg`；
